@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-06",
+  "note": "2026-11-06 RTX3090基线，去除非交付行与路径、规范显示名；数值和样本未改变。当前重编译与复测另存results/build、results/current。",
+  "runs": {
+    "decode": {
+      "original_result_sha256": "94662321a6aec9942d73ca78ef399fdf876aac2ee5f48dd55746f01ebed9f67f",
+      "rows": 128,
+      "source_sha256": {
+        "csrc/bindings.cpp": "204dac9beef9e31b0d72eb4502b0e0cae0c6073b1f67867d531af3ced828c4e7",
+        "csrc/common.cuh": "a6b43a32ebb2c462cb8b9eedae0ea4a53500150e269e680bf705f2c6a4f5b305",
+        "csrc/dequant.cuh": "aa665ea04ae36deedabdf0a6fa26851b90a3e6b25630a364b52773e696eaa955",
+        "csrc/dequant_kernel.cu": "48c7fe9cca6f4793c4ad5aa17b15901218b4ac76c8b24543673fe06b91b53e3c",
+        "csrc/gemm_w4a16.cu": "86963ca296cf345bbcfcfdd2c3f01313971950933df6f9e883a853e6539a3674",
+        "csrc/gemv_w4a16.cu": "f57e2b1910a1de8798a224e2e2e98fc96b4c2cb9426766273b9e93b1d8eebe05",
+        "csrc/mma.cuh": "0679db2d7a6cf6ee3298032584cce769fe073327f10fc318d0a499749373197d"
+      },
+      "so_sha256": "eab3e4caf2090617f2ae20f9b3a7af8ed193632f12f2f2d952ed88f43a92e756"
+    },
+    "prefill": {
+      "original_result_sha256": "417f9fa814cd7934fdb425d7b79297c6a9b306c3ea3b382afb453f769e18a21c",
+      "rows": 56,
+      "source_sha256": {
+        "csrc/bindings.cpp": "204dac9beef9e31b0d72eb4502b0e0cae0c6073b1f67867d531af3ced828c4e7",
+        "csrc/common.cuh": "a6b43a32ebb2c462cb8b9eedae0ea4a53500150e269e680bf705f2c6a4f5b305",
+        "csrc/dequant.cuh": "aa665ea04ae36deedabdf0a6fa26851b90a3e6b25630a364b52773e696eaa955",
+        "csrc/dequant_kernel.cu": "48c7fe9cca6f4793c4ad5aa17b15901218b4ac76c8b24543673fe06b91b53e3c",
+        "csrc/gemm_w4a16.cu": "86963ca296cf345bbcfcfdd2c3f01313971950933df6f9e883a853e6539a3674",
+        "csrc/gemv_w4a16.cu": "f57e2b1910a1de8798a224e2e2e98fc96b4c2cb9426766273b9e93b1d8eebe05",
+        "csrc/mma.cuh": "0679db2d7a6cf6ee3298032584cce769fe073327f10fc318d0a499749373197d"
+      },
+      "so_sha256": "eab3e4caf2090617f2ae20f9b3a7af8ed193632f12f2f2d952ed88f43a92e756"
+    }
+  }
+}

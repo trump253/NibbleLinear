@@ -1,0 +1,2228 @@
+{
+  "args": {
+    "group_size": 128,
+    "shape": [
+      [
+        4096,
+        4096
+      ],
+      [
+        4096,
+        14336
+      ]
+    ],
+    "batch": [
+      16,
+      32,
+      64,
+      128,
+      512,
+      2048,
+      4096
+    ],
+    "warmup": 5,
+    "reps": 8,
+    "trials": 7,
+    "seed": 0,
+    "triton_fixed": true,
+    "no_triton": false,
+    "skip_crossover": true
+  },
+  "torch": "2.11.0+cu128",
+  "cuda_runtime": "12.8",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3090",
+    "sm_count": 82,
+    "sm": "86",
+    "l2_bytes": 6291456
+  },
+  "measurement": "Eager CUDA Event；排除编译 / 量化 / 上传 / reference；包括 GPU 发射空隙。",
+  "kernel_error_tolerance": 0.03,
+  "allow_tf32": false,
+  "rows": [
+    {
+      "shape": "4096x4096",
+      "M": 16,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.065664,
+      "spread%": 95.7,
+      "TFLOP/s": 8.176,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.06566400080919266,
+        "p05_ms": 0.05081599950790405,
+        "p95_ms": 0.11366400122642517,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.05081599950790405,
+          0.05209600180387497,
+          0.053119998425245285,
+          0.06566400080919266,
+          0.0684799998998642,
+          0.06924799829721451,
+          0.11366400122642517
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 16,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.050944,
+      "spread%": 32.2,
+      "TFLOP/s": 10.538,
+      "%fp16": 128.9,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.050944000482559204,
+        "p05_ms": 0.0506879985332489,
+        "p95_ms": 0.06707199662923813,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.0506879985332489,
+          0.0506879985332489,
+          0.0506879985332489,
+          0.050944000482559204,
+          0.05145600065588951,
+          0.05350400134921074,
+          0.06707199662923813
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 16,
+      "impl": "v6",
+      "ms": 0.21952,
+      "spread%": 2.9,
+      "TFLOP/s": 2.446,
+      "%fp16": 29.9,
+      "kernel_error": 0.0019039689796045423,
+      "grid_blocks": 32,
+      "row_utilization%": 12.5,
+      "_timing": {
+        "median_ms": 0.21952000260353088,
+        "p05_ms": 0.21913599967956543,
+        "p95_ms": 0.22540800273418427,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.21913599967956543,
+          0.21926400065422058,
+          0.21939200162887573,
+          0.21952000260353088,
+          0.21990400552749634,
+          0.2200320065021515,
+          0.22540800273418427
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 16,
+      "impl": "v7",
+      "ms": 0.215936,
+      "spread%": 3.9,
+      "TFLOP/s": 2.486,
+      "%fp16": 30.4,
+      "kernel_error": 0.0019039689796045423,
+      "grid_blocks": 32,
+      "row_utilization%": 12.5,
+      "_timing": {
+        "median_ms": 0.21593600511550903,
+        "p05_ms": 0.21568000316619873,
+        "p95_ms": 0.2240000069141388,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.21568000316619873,
+          0.21568000316619873,
+          0.21593600511550903,
+          0.21593600511550903,
+          0.21593600511550903,
+          0.2163199931383133,
+          0.2240000069141388
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 32,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.050432,
+      "spread%": 57.4,
+      "TFLOP/s": 21.291,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.0504320003092289,
+        "p05_ms": 0.05004400014877319,
+        "p95_ms": 0.07897599786520004,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.05004400014877319,
+          0.05004800111055374,
+          0.05004800111055374,
+          0.0504320003092289,
+          0.05183599889278412,
+          0.05222399905323982,
+          0.07897599786520004
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 32,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.050176,
+      "spread%": 38.0,
+      "TFLOP/s": 21.4,
+      "%fp16": 100.5,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.050175998359918594,
+        "p05_ms": 0.050039999186992645,
+        "p95_ms": 0.06911999732255936,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.050039999186992645,
+          0.05004800111055374,
+          0.05004800111055374,
+          0.050175998359918594,
+          0.0504320003092289,
+          0.053888000547885895,
+          0.06911999732255936
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 32,
+      "impl": "v6",
+      "ms": 0.220672,
+      "spread%": 3.3,
+      "TFLOP/s": 4.866,
+      "%fp16": 22.9,
+      "kernel_error": 0.0037932221312075853,
+      "grid_blocks": 32,
+      "row_utilization%": 25.0,
+      "_timing": {
+        "median_ms": 0.22067199647426605,
+        "p05_ms": 0.2205439954996109,
+        "p95_ms": 0.22784000635147095,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.2205439954996109,
+          0.22067199647426605,
+          0.22067199647426605,
+          0.22067199647426605,
+          0.22092799842357635,
+          0.2213120013475418,
+          0.22784000635147095
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 32,
+      "impl": "v7",
+      "ms": 0.217088,
+      "spread%": 3.1,
+      "TFLOP/s": 4.946,
+      "%fp16": 23.2,
+      "kernel_error": 0.0037932221312075853,
+      "grid_blocks": 32,
+      "row_utilization%": 25.0,
+      "_timing": {
+        "median_ms": 0.2170879989862442,
+        "p05_ms": 0.21670399606227875,
+        "p95_ms": 0.22348399460315704,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.21670399606227875,
+          0.2168319970369339,
+          0.21695999801158905,
+          0.2170879989862442,
+          0.2170879989862442,
+          0.2173440009355545,
+          0.22348399460315704
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 64,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.055296,
+      "spread%": 52.3,
+      "TFLOP/s": 38.836,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.055296000093221664,
+        "p05_ms": 0.05503999814391136,
+        "p95_ms": 0.08396799862384796,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.05503999814391136,
+          0.05516799911856651,
+          0.05516799911856651,
+          0.055296000093221664,
+          0.055296000093221664,
+          0.05721599981188774,
+          0.08396799862384796
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 64,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.053888,
+      "spread%": 26.1,
+      "TFLOP/s": 39.851,
+      "%fp16": 102.6,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.053888000547885895,
+        "p05_ms": 0.05375999957323074,
+        "p95_ms": 0.06784000247716904,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.05375999957323074,
+          0.05388399958610535,
+          0.053888000547885895,
+          0.053888000547885895,
+          0.054016001522541046,
+          0.05516799911856651,
+          0.06784000247716904
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 64,
+      "impl": "v6",
+      "ms": 0.221568,
+      "spread%": 2.9,
+      "TFLOP/s": 9.692,
+      "%fp16": 25.0,
+      "kernel_error": 0.0038065186236053705,
+      "grid_blocks": 32,
+      "row_utilization%": 50.0,
+      "_timing": {
+        "median_ms": 0.2215680032968521,
+        "p05_ms": 0.22118400037288666,
+        "p95_ms": 0.2277120053768158,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.22118400037288666,
+          0.2213120013475418,
+          0.2213120013475418,
+          0.2215680032968521,
+          0.22169600427150726,
+          0.22195200622081757,
+          0.2277120053768158
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 64,
+      "impl": "v7",
+      "ms": 0.219904,
+      "spread%": 3.3,
+      "TFLOP/s": 9.766,
+      "%fp16": 25.1,
+      "kernel_error": 0.0038065186236053705,
+      "grid_blocks": 32,
+      "row_utilization%": 50.0,
+      "_timing": {
+        "median_ms": 0.21990400552749634,
+        "p05_ms": 0.2176000028848648,
+        "p95_ms": 0.2247679978609085,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.2176000028848648,
+          0.2178560048341751,
+          0.2181120067834854,
+          0.21990400552749634,
+          0.22387200593948364,
+          0.22387200593948364,
+          0.2247679978609085
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 128,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.088704,
+      "spread%": 25.3,
+      "TFLOP/s": 48.419,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.08870399743318558,
+        "p05_ms": 0.08869999647140503,
+        "p95_ms": 0.11110399663448334,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.08869999647140503,
+          0.08870399743318558,
+          0.08870399743318558,
+          0.08870399743318558,
+          0.08883199840784073,
+          0.0899839997291565,
+          0.11110399663448334
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 128,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.088832,
+      "spread%": 19.6,
+      "TFLOP/s": 48.349,
+      "%fp16": 99.9,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.08883199840784073,
+        "p05_ms": 0.08857599645853043,
+        "p95_ms": 0.10598400235176086,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.08857599645853043,
+          0.08870399743318558,
+          0.08870399743318558,
+          0.08883199840784073,
+          0.08895999938249588,
+          0.08947200328111649,
+          0.10598400235176086
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 128,
+      "impl": "v6",
+      "ms": 0.228736,
+      "spread%": 4.9,
+      "TFLOP/s": 18.777,
+      "%fp16": 38.8,
+      "kernel_error": 0.003797077341005206,
+      "grid_blocks": 32,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 0.2287359982728958,
+        "p05_ms": 0.2284799963235855,
+        "p95_ms": 0.23974399268627167,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.2284799963235855,
+          0.22859999537467957,
+          0.2286120057106018,
+          0.2287359982728958,
+          0.22924800217151642,
+          0.22937600314617157,
+          0.23974399268627167
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 128,
+      "impl": "v7",
+      "ms": 0.226432,
+      "spread%": 4.2,
+      "TFLOP/s": 18.968,
+      "%fp16": 39.2,
+      "kernel_error": 0.003797077341005206,
+      "grid_blocks": 32,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 0.22643199563026428,
+        "p05_ms": 0.22617599368095398,
+        "p95_ms": 0.2356480062007904,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.22617599368095398,
+          0.22630399465560913,
+          0.22643199563026428,
+          0.22643199563026428,
+          0.22655999660491943,
+          0.2274560034275055,
+          0.2356480062007904
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 512,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.324992,
+      "spread%": 5.9,
+      "TFLOP/s": 52.862,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.32499200105667114,
+        "p05_ms": 0.32307198643684387,
+        "p95_ms": 0.3421440124511719,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.32307198643684387,
+          0.32422399520874023,
+          0.32447999715805054,
+          0.32499200105667114,
+          0.32524800300598145,
+          0.32537201046943665,
+          0.3421440124511719
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 512,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.3241,
+      "spread%": 4.9,
+      "TFLOP/s": 53.008,
+      "%fp16": 100.3,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.32409998774528503,
+        "p05_ms": 0.3235839903354645,
+        "p95_ms": 0.33958399295806885,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.3235839903354645,
+          0.3238399922847748,
+          0.3238399922847748,
+          0.32409998774528503,
+          0.32473599910736084,
+          0.3253760039806366,
+          0.33958399295806885
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 512,
+      "impl": "v6",
+      "ms": 0.395008,
+      "spread%": 5.4,
+      "TFLOP/s": 43.492,
+      "%fp16": 82.3,
+      "kernel_error": 0.0037989094853401184,
+      "grid_blocks": 128,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 0.39500799775123596,
+        "p05_ms": 0.39398398995399475,
+        "p95_ms": 0.4153600037097931,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.39398398995399475,
+          0.3943679928779602,
+          0.3946239948272705,
+          0.39500799775123596,
+          0.3961600065231323,
+          0.403328001499176,
+          0.4153600037097931
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 512,
+      "impl": "v7",
+      "ms": 0.388096,
+      "spread%": 2.7,
+      "TFLOP/s": 44.267,
+      "%fp16": 83.7,
+      "kernel_error": 0.0037989094853401184,
+      "grid_blocks": 128,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 0.38809600472450256,
+        "p05_ms": 0.38655999302864075,
+        "p95_ms": 0.3969239890575409,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.38655999302864075,
+          0.3877120018005371,
+          0.38809600472450256,
+          0.38809600472450256,
+          0.388480007648468,
+          0.38860800862312317,
+          0.3969239890575409
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 2048,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 1.099648,
+      "spread%": 2.3,
+      "TFLOP/s": 62.492,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 1.0996479988098145,
+        "p05_ms": 1.0969599485397339,
+        "p95_ms": 1.1219199895858765,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          1.0969599485397339,
+          1.0981119871139526,
+          1.099392056465149,
+          1.0996479988098145,
+          1.1011840105056763,
+          1.1039999723434448,
+          1.1219199895858765
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 2048,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 1.00288,
+      "spread%": 6.8,
+      "TFLOP/s": 68.522,
+      "%fp16": 109.6,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 1.0028799772262573,
+        "p05_ms": 0.9640960097312927,
+        "p95_ms": 1.0321919918060303,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1965,
+        "samples": [
+          0.9640960097312927,
+          0.9658880233764648,
+          0.9815040230751038,
+          1.0028799772262573,
+          1.0071040391921997,
+          1.0169600248336792,
+          1.0321919918060303
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 2048,
+      "impl": "v6",
+      "ms": 1.168896,
+      "spread%": 3.0,
+      "TFLOP/s": 58.79,
+      "%fp16": 94.1,
+      "kernel_error": 0.0037962314672768116,
+      "grid_blocks": 512,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 1.168895959854126,
+        "p05_ms": 1.1422719955444336,
+        "p95_ms": 1.1768319606781006,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1965,
+        "clock_after": 1965,
+        "samples": [
+          1.1422719955444336,
+          1.143936038017273,
+          1.154047966003418,
+          1.168895959854126,
+          1.1764479875564575,
+          1.176576018333435,
+          1.1768319606781006
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 2048,
+      "impl": "v7",
+      "ms": 1.12384,
+      "spread%": 3.8,
+      "TFLOP/s": 61.147,
+      "%fp16": 97.8,
+      "kernel_error": 0.0037962314672768116,
+      "grid_blocks": 512,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 1.1238399744033813,
+        "p05_ms": 1.0922240018844604,
+        "p95_ms": 1.1352319717407227,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1965,
+        "clock_after": 1965,
+        "samples": [
+          1.0922240018844604,
+          1.092479944229126,
+          1.1028480529785156,
+          1.1238399744033813,
+          1.134335994720459,
+          1.1348479986190796,
+          1.1352319717407227
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 4096,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 1.9740241,
+      "spread%": 1.1,
+      "TFLOP/s": 69.624,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 1.9740240573883057,
+        "p05_ms": 1.9528919458389282,
+        "p95_ms": 1.975167989730835,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1950,
+        "clock_after": 1905,
+        "samples": [
+          1.9528919458389282,
+          1.961087942123413,
+          1.9694080352783203,
+          1.9740240573883057,
+          1.9742720127105713,
+          1.9744000434875488,
+          1.975167989730835
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 4096,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 1.9584,
+      "spread%": 0.9,
+      "TFLOP/s": 70.179,
+      "%fp16": 100.8,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 1.958400011062622,
+        "p05_ms": 1.9475200176239014,
+        "p95_ms": 1.9644160270690918,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1905,
+        "clock_after": 1905,
+        "samples": [
+          1.9475200176239014,
+          1.950719952583313,
+          1.955072045326233,
+          1.958400011062622,
+          1.9586559534072876,
+          1.9595520496368408,
+          1.9644160270690918
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 4096,
+      "impl": "v6",
+      "ms": 2.20544,
+      "spread%": 3.4,
+      "TFLOP/s": 62.318,
+      "%fp16": 89.5,
+      "kernel_error": 0.003797269659116864,
+      "grid_blocks": 1024,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 2.205440044403076,
+        "p05_ms": 2.1318399906158447,
+        "p95_ms": 2.206592082977295,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1905,
+        "clock_after": 1920,
+        "samples": [
+          2.1318399906158447,
+          2.138751983642578,
+          2.2053120136260986,
+          2.205440044403076,
+          2.2055680751800537,
+          2.2060799598693848,
+          2.206592082977295
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x4096",
+      "M": 4096,
+      "impl": "v7",
+      "ms": 2.1282561,
+      "spread%": 5.1,
+      "TFLOP/s": 64.578,
+      "%fp16": 92.8,
+      "kernel_error": 0.003797269659116864,
+      "grid_blocks": 1024,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 2.12825608253479,
+        "p05_ms": 2.023423910140991,
+        "p95_ms": 2.130944013595581,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1920,
+        "clock_after": 1920,
+        "samples": [
+          2.023423910140991,
+          2.039423942565918,
+          2.12825608253479,
+          2.12825608253479,
+          2.1288959980010986,
+          2.1289000511169434,
+          2.130944013595581
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 2,
+        "packed_rotation_bytes": 16777216,
+        "fp16_rotation_bytes": 33554432,
+        "same_weight_fp16_rotation_bytes": 33554432,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 16,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.212992,
+      "spread%": 11.4,
+      "TFLOP/s": 8.822,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.21299199759960175,
+        "p05_ms": 0.2104319930076599,
+        "p95_ms": 0.2347480058670044,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1950,
+        "clock_after": 1950,
+        "samples": [
+          0.2104319930076599,
+          0.21209600567817688,
+          0.2126079946756363,
+          0.21299199759960175,
+          0.2133760005235672,
+          0.21427200734615326,
+          0.2347480058670044
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 16,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.21568,
+      "spread%": 9.6,
+      "TFLOP/s": 8.712,
+      "%fp16": 98.8,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.21568000316619873,
+        "p05_ms": 0.21439200639724731,
+        "p95_ms": 0.2351360023021698,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1950,
+        "clock_after": 1950,
+        "samples": [
+          0.21439200639724731,
+          0.21491999924182892,
+          0.21529200673103333,
+          0.21568000316619873,
+          0.21568000316619873,
+          0.2163199931383133,
+          0.2351360023021698
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 16,
+      "impl": "v6",
+      "ms": 0.33664,
+      "spread%": 2.7,
+      "TFLOP/s": 5.582,
+      "%fp16": 63.3,
+      "kernel_error": 0.0037676896899938583,
+      "grid_blocks": 112,
+      "row_utilization%": 12.5,
+      "_timing": {
+        "median_ms": 0.33664000034332275,
+        "p05_ms": 0.335999995470047,
+        "p95_ms": 0.3449519872665405,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1950,
+        "clock_after": 1950,
+        "samples": [
+          0.335999995470047,
+          0.33638399839401245,
+          0.3365119993686676,
+          0.33664000034332275,
+          0.33740800619125366,
+          0.3380480110645294,
+          0.3449519872665405
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 16,
+      "impl": "v7",
+      "ms": 0.325888,
+      "spread%": 3.6,
+      "TFLOP/s": 5.766,
+      "%fp16": 65.4,
+      "kernel_error": 0.0037676896899938583,
+      "grid_blocks": 112,
+      "row_utilization%": 12.5,
+      "_timing": {
+        "median_ms": 0.3258880078792572,
+        "p05_ms": 0.324864000082016,
+        "p95_ms": 0.3365119993686676,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1950,
+        "clock_after": 1950,
+        "samples": [
+          0.324864000082016,
+          0.32499200105667114,
+          0.3253760039806366,
+          0.3258880078792572,
+          0.3261440098285675,
+          0.3261440098285675,
+          0.3365119993686676
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 32,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.148864,
+      "spread%": 13.3,
+      "TFLOP/s": 25.245,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.1488640010356903,
+        "p05_ms": 0.14873600006103516,
+        "p95_ms": 0.16857600212097168,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1950,
+        "clock_after": 1950,
+        "samples": [
+          0.14873600006103516,
+          0.1488640010356903,
+          0.1488640010356903,
+          0.1488640010356903,
+          0.14899200201034546,
+          0.1493760049343109,
+          0.16857600212097168
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 32,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.148992,
+      "spread%": 8.8,
+      "TFLOP/s": 25.223,
+      "%fp16": 99.9,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.14899200201034546,
+        "p05_ms": 0.14860799908638,
+        "p95_ms": 0.16165199875831604,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1950,
+        "clock_after": 1950,
+        "samples": [
+          0.14860799908638,
+          0.14860799908638,
+          0.14873600006103516,
+          0.14899200201034546,
+          0.14899200201034546,
+          0.1516679972410202,
+          0.16165199875831604
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 32,
+      "impl": "v6",
+      "ms": 0.386304,
+      "spread%": 1.6,
+      "TFLOP/s": 9.728,
+      "%fp16": 38.5,
+      "kernel_error": 0.003786559449508786,
+      "grid_blocks": 112,
+      "row_utilization%": 25.0,
+      "_timing": {
+        "median_ms": 0.38630399107933044,
+        "p05_ms": 0.3856639862060547,
+        "p95_ms": 0.3919360041618347,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1950,
+        "clock_after": 1950,
+        "samples": [
+          0.3856639862060547,
+          0.38604798913002014,
+          0.3862999975681305,
+          0.38630399107933044,
+          0.38630399107933044,
+          0.38681599497795105,
+          0.3919360041618347
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 32,
+      "impl": "v7",
+      "ms": 0.374528,
+      "spread%": 2.0,
+      "TFLOP/s": 10.034,
+      "%fp16": 39.7,
+      "kernel_error": 0.003786559449508786,
+      "grid_blocks": 112,
+      "row_utilization%": 25.0,
+      "_timing": {
+        "median_ms": 0.3745279908180237,
+        "p05_ms": 0.3728640079498291,
+        "p95_ms": 0.3802880048751831,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1950,
+        "clock_after": 1950,
+        "samples": [
+          0.3728640079498291,
+          0.3740159869194031,
+          0.3742719888687134,
+          0.3745279908180237,
+          0.374783992767334,
+          0.3749080002307892,
+          0.3802880048751831
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 64,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.168704,
+      "spread%": 10.9,
+      "TFLOP/s": 44.553,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.16870400309562683,
+        "p05_ms": 0.16832000017166138,
+        "p95_ms": 0.18675200641155243,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.16832000017166138,
+          0.16857600212097168,
+          0.16870400309562683,
+          0.16870400309562683,
+          0.16883200407028198,
+          0.1693439930677414,
+          0.18675200641155243
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 64,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.16832,
+      "spread%": 11.3,
+      "TFLOP/s": 44.654,
+      "%fp16": 100.2,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.16832000017166138,
+        "p05_ms": 0.16819199919700623,
+        "p95_ms": 0.1871359944343567,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.16819199919700623,
+          0.16832000017166138,
+          0.16832000017166138,
+          0.16832000017166138,
+          0.16857600212097168,
+          0.1693439930677414,
+          0.1871359944343567
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 64,
+      "impl": "v6",
+      "ms": 0.386304,
+      "spread%": 2.9,
+      "TFLOP/s": 19.457,
+      "%fp16": 43.7,
+      "kernel_error": 0.0037989909760653973,
+      "grid_blocks": 112,
+      "row_utilization%": 50.0,
+      "_timing": {
+        "median_ms": 0.38630399107933044,
+        "p05_ms": 0.3852800130844116,
+        "p95_ms": 0.39667201042175293,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.3852800130844116,
+          0.38604798913002014,
+          0.38604798913002014,
+          0.38630399107933044,
+          0.3866879940032959,
+          0.3924480080604553,
+          0.39667201042175293
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 64,
+      "impl": "v7",
+      "ms": 0.37568,
+      "spread%": 3.1,
+      "TFLOP/s": 20.007,
+      "%fp16": 44.9,
+      "kernel_error": 0.0037989909760653973,
+      "grid_blocks": 112,
+      "row_utilization%": 50.0,
+      "_timing": {
+        "median_ms": 0.37567999958992004,
+        "p05_ms": 0.3745279908180237,
+        "p95_ms": 0.38604798913002014,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.3745279908180237,
+          0.3745279908180237,
+          0.37477999925613403,
+          0.37567999958992004,
+          0.37593600153923035,
+          0.37644800543785095,
+          0.38604798913002014
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 128,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.325248,
+      "spread%": 6.7,
+      "TFLOP/s": 46.218,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.32524800300598145,
+        "p05_ms": 0.32499200105667114,
+        "p95_ms": 0.34675198793411255,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.32499200105667114,
+          0.32524800300598145,
+          0.32524800300598145,
+          0.32524800300598145,
+          0.3253760039806366,
+          0.32678401470184326,
+          0.34675198793411255
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 128,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.325248,
+      "spread%": 5.8,
+      "TFLOP/s": 46.218,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.32524800300598145,
+        "p05_ms": 0.32396799325942993,
+        "p95_ms": 0.3429119884967804,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.32396799325942993,
+          0.32422399520874023,
+          0.32422399520874023,
+          0.32524800300598145,
+          0.32550400495529175,
+          0.32601600885391235,
+          0.3429119884967804
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 128,
+      "impl": "v6",
+      "ms": 0.395008,
+      "spread%": 2.6,
+      "TFLOP/s": 38.056,
+      "%fp16": 82.3,
+      "kernel_error": 0.003798390505835414,
+      "grid_blocks": 112,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 0.39500799775123596,
+        "p05_ms": 0.3933440148830414,
+        "p95_ms": 0.40358400344848633,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.3933440148830414,
+          0.3935999870300293,
+          0.39423999190330505,
+          0.39500799775123596,
+          0.39500799775123596,
+          0.3950119912624359,
+          0.40358400344848633
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 128,
+      "impl": "v7",
+      "ms": 0.382976,
+      "spread%": 2.2,
+      "TFLOP/s": 39.252,
+      "%fp16": 84.9,
+      "kernel_error": 0.003798390505835414,
+      "grid_blocks": 112,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 0.3829759955406189,
+        "p05_ms": 0.3827199935913086,
+        "p95_ms": 0.39129599928855896,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.3827199935913086,
+          0.3827199935913086,
+          0.38284799456596375,
+          0.3829759955406189,
+          0.3829759955406189,
+          0.3832319974899292,
+          0.39129599928855896
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 512,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 0.85056,
+      "spread%": 3.9,
+      "TFLOP/s": 70.694,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.8505600094795227,
+        "p05_ms": 0.8487679958343506,
+        "p95_ms": 0.8817920088768005,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1695,
+        "clock_after": 1695,
+        "samples": [
+          0.8487679958343506,
+          0.8491520285606384,
+          0.8496639728546143,
+          0.8505600094795227,
+          0.8506879806518555,
+          0.8535040020942688,
+          0.8817920088768005
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 512,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 0.848512,
+      "spread%": 4.9,
+      "TFLOP/s": 70.865,
+      "%fp16": 100.2,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 0.8485119938850403,
+        "p05_ms": 0.8304640054702759,
+        "p95_ms": 0.8723199963569641,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1755,
+        "clock_after": 1755,
+        "samples": [
+          0.8304640054702759,
+          0.8469759821891785,
+          0.8481280207633972,
+          0.8485119938850403,
+          0.8500480055809021,
+          0.8520960211753845,
+          0.8723199963569641
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 512,
+      "impl": "v6",
+      "ms": 0.996992,
+      "spread%": 3.0,
+      "TFLOP/s": 60.311,
+      "%fp16": 85.3,
+      "kernel_error": 0.003799031488597393,
+      "grid_blocks": 448,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 0.9969919919967651,
+        "p05_ms": 0.9880319833755493,
+        "p95_ms": 1.0181119441986084,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1755,
+        "clock_after": 1755,
+        "samples": [
+          0.9880319833755493,
+          0.9899479746818542,
+          0.9966080188751221,
+          0.9969919919967651,
+          0.997376024723053,
+          1.0179840326309204,
+          1.0181119441986084
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 512,
+      "impl": "v7",
+      "ms": 0.9696,
+      "spread%": 4.7,
+      "TFLOP/s": 62.015,
+      "%fp16": 87.7,
+      "kernel_error": 0.003799031488597393,
+      "grid_blocks": 448,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 0.9696000218391418,
+        "p05_ms": 0.9425920248031616,
+        "p95_ms": 0.9882839918136597,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1755,
+        "clock_after": 1755,
+        "samples": [
+          0.9425920248031616,
+          0.9442560076713562,
+          0.9541119933128357,
+          0.9696000218391418,
+          0.9864959716796875,
+          0.9876480102539062,
+          0.9882839918136597
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 2048,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 3.142144,
+      "spread%": 1.1,
+      "TFLOP/s": 76.546,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 3.142143964767456,
+        "p05_ms": 3.1101438999176025,
+        "p95_ms": 3.1458559036254883,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1935,
+        "clock_after": 1875,
+        "samples": [
+          3.1101438999176025,
+          3.1415040493011475,
+          3.141632080078125,
+          3.142143964767456,
+          3.1434240341186523,
+          3.1458559036254883,
+          3.1458559036254883
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 2048,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 3.11744,
+      "spread%": 3.0,
+      "TFLOP/s": 77.152,
+      "%fp16": 100.8,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 3.1174399852752686,
+        "p05_ms": 3.0302720069885254,
+        "p95_ms": 3.1244800090789795,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1875,
+        "clock_after": 1875,
+        "samples": [
+          3.0302720069885254,
+          3.084928035736084,
+          3.117311954498291,
+          3.1174399852752686,
+          3.1188480854034424,
+          3.1206400394439697,
+          3.1244800090789795
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 2048,
+      "impl": "v6",
+      "ms": 3.7771521,
+      "spread%": 6.5,
+      "TFLOP/s": 63.677,
+      "%fp16": 83.2,
+      "kernel_error": 0.003797621699050069,
+      "grid_blocks": 1792,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 3.7771520614624023,
+        "p05_ms": 3.5513598918914795,
+        "p95_ms": 3.797499895095825,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1875,
+        "clock_after": 1830,
+        "samples": [
+          3.5513598918914795,
+          3.7477118968963623,
+          3.762432098388672,
+          3.7771520614624023,
+          3.782144069671631,
+          3.784575939178467,
+          3.797499895095825
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 2048,
+      "impl": "v7",
+      "ms": 3.6254721,
+      "spread%": 7.1,
+      "TFLOP/s": 66.341,
+      "%fp16": 86.7,
+      "kernel_error": 0.003797621699050069,
+      "grid_blocks": 1792,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 3.625472068786621,
+        "p05_ms": 3.385472059249878,
+        "p95_ms": 3.64467191696167,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1830,
+        "clock_after": 1845,
+        "samples": [
+          3.385472059249878,
+          3.5983359813690186,
+          3.602560043334961,
+          3.625472068786621,
+          3.628159999847412,
+          3.634687900543213,
+          3.64467191696167
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 4096,
+      "impl": "torch fp16 (cuBLAS)",
+      "ms": 6.3200002,
+      "spread%": 2.8,
+      "TFLOP/s": 76.113,
+      "%fp16": 100.0,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 6.320000171661377,
+        "p05_ms": 6.159359931945801,
+        "p95_ms": 6.339200019836426,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1890,
+        "clock_after": 1860,
+        "samples": [
+          6.159359931945801,
+          6.309239864349365,
+          6.31987190246582,
+          6.320000171661377,
+          6.320511817932129,
+          6.320896148681641,
+          6.339200019836426
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 4096,
+      "impl": "torch fp16 same quantized weight",
+      "ms": 6.2296319,
+      "spread%": 3.1,
+      "TFLOP/s": 77.217,
+      "%fp16": 101.5,
+      "kernel_error": null,
+      "grid_blocks": null,
+      "row_utilization%": null,
+      "_timing": {
+        "median_ms": 6.2296319007873535,
+        "p05_ms": 6.082047939300537,
+        "p95_ms": 6.272384166717529,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1860,
+        "clock_after": 1890,
+        "samples": [
+          6.082047939300537,
+          6.221695899963379,
+          6.222976207733154,
+          6.2296319007873535,
+          6.252416133880615,
+          6.253695964813232,
+          6.272384166717529
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 4096,
+      "impl": "v6",
+      "ms": 7.5192242,
+      "spread%": 2.5,
+      "TFLOP/s": 63.974,
+      "%fp16": 84.1,
+      "kernel_error": 0.0037977274041622877,
+      "grid_blocks": 3584,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 7.519224166870117,
+        "p05_ms": 7.332479953765869,
+        "p95_ms": 7.523327827453613,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1890,
+        "clock_after": 1830,
+        "samples": [
+          7.332479953765869,
+          7.5121917724609375,
+          7.518976211547852,
+          7.519224166870117,
+          7.5228118896484375,
+          7.522816181182861,
+          7.523327827453613
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    },
+    {
+      "shape": "4096x14336",
+      "M": 4096,
+      "impl": "v7",
+      "ms": 7.2131839,
+      "spread%": 4.6,
+      "TFLOP/s": 66.688,
+      "%fp16": 87.6,
+      "kernel_error": 0.0037977274041622877,
+      "grid_blocks": 3584,
+      "row_utilization%": 100.0,
+      "_timing": {
+        "median_ms": 7.213183879852295,
+        "p05_ms": 6.924411773681641,
+        "p95_ms": 7.259136199951172,
+        "trials": 7,
+        "reps": 8,
+        "clock_before": 1830,
+        "clock_after": 1800,
+        "samples": [
+          6.924411773681641,
+          7.207424163818359,
+          7.2106242179870605,
+          7.213183879852295,
+          7.2170281410217285,
+          7.2327680587768555,
+          7.259136199951172
+        ]
+      },
+      "_cache": {
+        "l2_bytes": 6291456,
+        "packed_copies": 1,
+        "packed_rotation_bytes": 29360128,
+        "fp16_rotation_bytes": 117440512,
+        "same_weight_fp16_rotation_bytes": 117440512,
+        "note": "轮转权重；scale / X 复用。不保证所有访问冷缓存。"
+      },
+      "_v6_v7_bit_exact": true
+    }
+  ]
+}

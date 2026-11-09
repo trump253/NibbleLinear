@@ -1,0 +1,35 @@
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.a
+*.cubin
+*.fatbin
+*.ptx
+*.cu.cpp.ii
+*.d
+.ninja_*
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+
+# Local scratch, binaries and full captures. Keep small reports in docs/results/.
+/artifacts/
+/tmp/
+
+# ncu / nsys captures are large; the extracted metrics live in docs/results/
+*.ncu-rep
+*.nsys-rep
+*.nsys-rep.*
+*.ncu-rep.*
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
