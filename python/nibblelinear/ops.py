@@ -55,6 +55,10 @@ def extension():
 
 def dequant(qw: QuantizedWeight, fast: bool = True) -> torch.Tensor:
     """在设备端将打包的 INT4 还原为稠密 ``[K, N]`` fp16 矩阵。"""
+    if fast and torch.compiler.is_compiling():
+        from .custom_ops import dequant_w4
+
+        return dequant_w4(qw.qweight, qw.scales, qw.group_size)
     return extension().dequant_w4(qw.qweight, qw.scales, qw.group_size, fast)
 
 

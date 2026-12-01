@@ -6,6 +6,41 @@ import torch
 from .ops import DECODE_MAX_M, extension
 
 
+def _check_packed_weight(qweight, scales, group_size):
+    if qweight.ndim != 2 or scales.ndim != 2:
+        raise ValueError("expected 2-D packed weights and scales")
+    if qweight.dtype != torch.int32 or scales.dtype != torch.float16:
+        raise ValueError("expected int32 packed weights and fp16 scales")
+    if qweight.device.type != "cuda" or qweight.device != scales.device:
+        raise ValueError("packed weights and scales must be on the same CUDA device")
+    if not qweight.is_contiguous() or not scales.is_contiguous():
+        raise ValueError("packed weights and scales must be contiguous")
+    rows, n = qweight.shape
+    k = rows * 8
+    # dequant_fast_kernel 用 grid.y 覆盖 packed 行，每组包含整数个 packed word。
+    torch._check(group_size > 0)
+    torch._check(group_size % 8 == 0)
+    torch._check(0 < rows)
+    torch._check(rows <= 65535)
+    torch._check(n > 0)
+    torch._check(k * n < 2**31)
+    torch._check(scales.shape[0] * group_size == k)
+    torch._check(scales.shape[1] == n)
+
+
+@torch.library.custom_op("nibblelinear::dequant_w4", mutates_args=(), device_types="cuda")
+def dequant_w4(qweight: torch.Tensor, scales: torch.Tensor, group_size: int) -> torch.Tensor:
+    """可入图的快速反量化，输出 FP16[K,N]，底层复用原 CUDA Kernel。"""
+    _check_packed_weight(qweight, scales, group_size)
+    return extension().dequant_w4(qweight, scales, group_size, True)
+
+
+@dequant_w4.register_fake
+def _fake_dequant_w4(qweight, scales, group_size):
+    _check_packed_weight(qweight, scales, group_size)
+    return scales.new_empty((qweight.shape[0] * 8, qweight.shape[1]))
+
+
 def _check_inputs(x, qweight, scales, group_size):
     if group_size not in (64, 128):
         raise ValueError("group_size must be 64 or 128")
