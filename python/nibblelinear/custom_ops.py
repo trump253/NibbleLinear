@@ -75,7 +75,12 @@ def w4a16_matmul(x: torch.Tensor, qweight: torch.Tensor, scales: torch.Tensor,
     _check_inputs(x, qweight, scales, group_size)
     ext = extension()
     if x.shape[0] <= DECODE_MAX_M:
+        # Contiguous views can still start between 16-byte vector boundaries.
+        if qweight.data_ptr() % 16:
+            qweight = qweight.clone()
         return ext.gemv_w4a16(x, qweight, scales, group_size, 4, 0, 0)
+    if x.data_ptr() % 16:  # v6 uses cp.async on x; check each real invocation.
+        x = x.clone()
     return ext.gemm_w4a16(x, qweight, scales, group_size, 6)
 
 

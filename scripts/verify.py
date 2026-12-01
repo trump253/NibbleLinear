@@ -16,9 +16,64 @@ import nibblelinear as nl
 from nibblelinear.custom_ops import w4a16_matmul
 
 
+@torch.no_grad()
+@torch.compiler.config.patch(force_disable_caches=True)
+def verify_fusion(dump_ir):
+    from nibblelinear.compiler import W4A16FusionPass
+
+    def linear(x, qw, bias, return_weight):
+        weight = nl.dequant(qw)
+        y = torch.relu(torch.mm(x, weight) + bias)
+        return (y, weight) if return_weight else (y,)
+
+    class VerifyPass(W4A16FusionPass):
+        def __call__(self, graph):
+            before = self.matches
+            super().__call__(graph)
+            fused = self.matches > before
+            targets = {node.target for node in graph.nodes}
+            assert (torch.ops.nibblelinear.w4a16_matmul.default in targets) == fused
+            assert (torch.ops.nibblelinear.dequant_w4.default in targets) == (not fused)
+            assert (torch.ops.aten.mm.default in targets) == (not fused)
+
+    fusion = VerifyPass(dump_ir=dump_ir)
+    optimized = torch.compile(linear, fullgraph=True, dynamic=False,
+                              options={'post_grad_custom_pre_pass': fusion})
+    results = {}
+
+    def check(name, x, qw, expected_matches, return_weight=False):
+        bias = torch.linspace(-.25, .25, qw.N, device=x.device, dtype=x.dtype)
+        expected = linear(x, qw, bias, return_weight)
+        before = fusion.matches
+        actual = optimized(x, qw, bias, return_weight)
+        torch.testing.assert_close(actual, expected, rtol=.002, atol=.002)
+        matches = fusion.matches - before
+        assert matches == expected_matches, (name, matches, expected_matches)
+        error = (actual[0].float() - expected[0].float()).abs().max().item()
+        results[name] = {'new_matches': matches, 'max_abs': error}
+        print(f'{name}: new_matches={matches} max_abs={error:.6g}', flush=True)
+
+    x = torch.randn(17, 256, device='cuda', dtype=torch.float16)
+    for group in (64, 128):
+        qw = nl.quantize(torch.randn(256, 132) * .02, group).to('cuda')
+        check(f'M17 G{group}', x, qw, 1)
+    # 同一编译图的下一次调用仍可能收到首地址未对齐的连续视图。
+    offset = x.new_empty(x.numel() + 1)[1:].view_as(x).copy_(x)
+    assert offset.data_ptr() % 16 != 0
+    check('M17 offset', offset, qw, 0)
+    check('M17 shared dequant', x, qw, 0, return_weight=True)
+    odd = nl.quantize(torch.randn(256, 131) * .02, 128).to('cuda')
+    check('M17 N131', x, odd, 0)
+    # 此输入的 mm 结果为 896，v4 在乘 group scale 前就会溢出。
+    small = nl.quantize(torch.full((128, 4), 7 / 1024), 128).to('cuda')
+    check('M1 finite reference', x.new_full((1, 128), 1024.), small, 0)
+    return results
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out-dir', type=Path, default=ROOT / 'results/build')
+    ap.add_argument('--dump-ir', action='store_true', help='打印 A1 Pass 前后的真实 FX 图')
     args = ap.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(0)
@@ -64,6 +119,7 @@ def main():
             torch.testing.assert_close(compiled(x, qw.qweight, qw.scales, layer.bias),
                                        linear_relu(x, qw.qweight, qw.scales, layer.bias), rtol=.001, atol=.001)
             print(f'Inductor fullgraph M{M}: PASS', flush=True)
+    fusion = verify_fusion(args.dump_ir)
     elf = subprocess.check_output(['cuobjdump', '--list-elf', ext.__file__], text=True)
     assert f'sm_{props.major}{props.minor}' in elf, elf
     source_paths = [*sorted((ROOT / 'csrc').glob('*')), *sorted((ROOT / 'python/nibblelinear').glob('*.py'))]
@@ -72,9 +128,9 @@ def main():
                'so_sha256': hashlib.sha256(Path(ext.__file__).read_bytes()).hexdigest(),
                'source_sha256': {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in source_paths},
                'kernel_checks': checks, 'pack_dequant_module_fake': 'PASS', 'opcheck': opcheck,
-               'compile_batches': [2, 16], 'cuobjdump': elf}
+               'compile_batches': [2, 16], 'fusion': fusion, 'cuobjdump': elf}
     (args.out_dir / 'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n')
-    print(f'PASS: {len(checks)} kernel/reference checks, module, fake, opcheck, compile, SM target', flush=True)
+    print(f'PASS: {len(checks)} kernel/reference checks, module, fake, opcheck, compile, fusion, SM target', flush=True)
 
 
 if __name__ == '__main__':

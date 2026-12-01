@@ -163,3 +163,85 @@ PY
 ```
 
 RTX 3090 上，原调用报 `Unsupported: Attempted to call function marked as skipped`，Dynamo 的告警指向 `dequant_w4`。直调捕获的 ATen 图为 `nibblelinear.w4a16_matmul.default(x, packed, scales, 128) → aten.relu.default`，对照原图的最大绝对误差为 0.03125。A1 需要让编译器先看到“反量化结果作为 mm 的右输入”这条边，再由 Pass 选择融合。
+
+## A1 自动融合已量化的 dequant + mm
+
+在 `qwen38` 的原仓库 `/root/nibblelinear` 开发。Ubuntu 24.04.4、64 个逻辑 CPU、377 GiB RAM、两块 24 GiB RTX 3090（SM86）、驱动 570.172.08、nvcc 12.8.93、Python 3.12.3、PyTorch 2.11.0+cu128、GCC 13.3、CMake 4.2.3。沿用已装环境和现有 CUDA 扩展，启动检查时两卡空闲。工作区位于容器 overlay，源码通过 GitHub 分支 `codex/compiler-fusion` 同步，原始实验数据保存在私有 NFS 的 `benchmarks/nibblelinear/a0-a1-20261201/`。
+
+基线标签 `v0.1-kernels` 指向 `5777e935`。从该提交重新构建通过 32 项 kernel/reference 检查、两种 GPU dequant 的 CPU 逐位对照、QuantLinear、FakeTensor、opcheck、原直调图的动态 M=2/16 以及 cubin SM86 检查。用原 benchmark 复测 K4096/N14336/G128，M1 的 v4 为 43.01 µs，预反量化同权重 cuBLAS 为 165.95 µs（1695 MHz，9 轮中位数）。这是原 Kernel 的计时。
+
+### 从 Python 表达式追到 CUDA
+
+```python
+from nibblelinear.compiler import W4A16FusionPass
+import nibblelinear as nl
+import torch
+
+def linear(x, qw):
+    return torch.mm(x, nl.dequant(qw))
+
+rule = W4A16FusionPass(dump_ir=True)
+compiled = torch.compile(linear, fullgraph=True, dynamic=False,
+                         options={"post_grad_custom_pre_pass": rule})
+qw = nl.quantize(torch.randn(256, 132) * .02, 128).to("cuda")
+x = torch.randn(17, 256, device="cuda", dtype=torch.float16)
+with torch.inference_mode():
+    torch.testing.assert_close(compiled(x, qw), linear(x, qw), rtol=.002, atol=.002)
+```
+
+1. `quantize` 在编译前沿 K 分组，打包顺序为 `0,4,1,5,2,6,3,7`。三个执行路径共享同一份 `int32[K/8,N]` packed 权重与 `fp16[K/G,N]` scales。[quant.py](../python/nibblelinear/quant.py)
+2. 原始 Eager 的 `dequant(qw)` 直接调用 pybind。Dynamo 捕获默认快速路径时进入 `nibblelinear::dequant_w4`，Fake 实现计算 FP16 输出元信息，真实实现调用原 `dequant_fast_kernel`。单独的 `fast=False` 是 Eager 的标量解码对照。[ops.py](../python/nibblelinear/ops.py) · [custom_ops.py](../python/nibblelinear/custom_ops.py) · [dequant_kernel.cu](../csrc/dequant_kernel.cu)
+3. AOTAutograd 把矩阵积规范化为 `aten.mm.default`。在 post-grad pre hook，Pattern Matcher 从 mm 的右输入反向匹配单一使用者的 dequant。`_can_fuse` 检查同一 CUDA 设备、FP16 激活/scales、int32 packed、静态二维形状、连续布局、G64/128、N 是 4 的倍数、32 位索引和 grid 上限。满足条件时，`replace_by_example` 通过 Fake 实现创建新节点并接回原 mm 的使用者。[compiler.py](../python/nibblelinear/compiler.py)
+4. A1 仅给 M>8 选择现有 `w4a16_matmul` 的 v6 分支。真实调用经 pybind、设备 guard 和当前 CUDA stream 进入 WMMA Kernel。连续切片的首地址仍可能偏离 16 字节，Custom Op 在执行向量访存前检查真实地址，仅在需要时复制对应输入。[custom_ops.py](../python/nibblelinear/custom_ops.py) · [bindings.cpp](../csrc/bindings.cpp) · [gemm_w4a16.cu](../csrc/gemm_w4a16.cu)
+
+以下是验证函数在 M17/K256/N132/G64 时的真实 post-grad 调用节点，省略四个 placeholder 与节点打印前缀。arg0、arg1、arg2、arg3 分别是 packed、scales、x、bias。
+
+```text
+before
+  %dequant_w4 = nibblelinear.dequant_w4.default(%arg0_1, %arg1_1, 64)
+  %mm = aten.mm.default(%arg2_1, %dequant_w4)
+  %add = aten.add.Tensor(%mm, %arg3_1)
+  %relu = aten.relu.default(%add)
+  return (%relu,)
+
+after (matches=1)
+  %w4a16_matmul_default = nibblelinear.w4a16_matmul.default(%arg2_1, %arg0_1, %arg1_1, 64)
+  %add = aten.add.Tensor(%w4a16_matmul_default, %arg3_1)
+  %relu = aten.relu.default(%add)
+  return (%relu,)
+```
+
+G64/G128 各命中一次，和同权重 Eager 比较，两者最大绝对误差均为 0.0009765625（rtol=atol=0.002）。把稠密权重一并返回后，dequant 的 `num_users` 变成 2，Pass 命中 0 次，两个输出通过对照。N131、非连续 x、G32 及动态 M17→3 的抽查均保留原图，最大绝对误差为 0。未对齐但连续的 x 可复用已融合的 M17 图。匹配数仅统计编译回调，跨进程复用已缓存的融合图时计数为 0。
+
+小 M 回退源于一个可复现的数值差异。取 M1/K128/N4/G128、激活全为 1024，离线量化前权重全为 7/1024。原图得到 896，v4 得到 inf。v4 的 half2 先对未乘 scale 的 INT4 与激活做局部累加，乘 scale 时中间结果已经溢出。静态形状无法证明运行时激活的数值范围。验证入口覆盖该输入，显式直调接口仍可用于研究原来的 v4。[gemv_w4a16.cu](../csrc/gemv_w4a16.cu) · [verify.py](../scripts/verify.py)
+
+### 首次调用、稳态和峰值显存
+
+GPU0，M16/K4096/N4096/G128，seed=0，常驻 packed 权重。每条路径单独启动进程，使用空 Inductor/Triton 缓存。先加载 CUDA 扩展并以小矩阵初始化 cuBLAS，首次同步墙钟计入创建编译入口、编译和首次执行。稳态复用同一输入，1024 次 warmup 后用 CUDA Event 计时，每轮 256 次，共 9 轮。表中区间是正序和逆序两次独立运行得到的结果，SM 自动频率。显存为单次稳态调用的 PyTorch allocator 增量峰值，包含输出。[benchmark_compiler.py](../bench/benchmark_compiler.py) · [harness.py](../bench/harness.py)
+
+| 路径 | 首次同步调用 | 稳态中位数（µs） | 增量峰值（MiB） | 相对 Eager 最大绝对误差 |
+|---|---:|---:|---:|---:|
+| 原始 Eager | 0.71–11.12 ms | 98.04–98.08 | 32.125 | 0 |
+| 默认 Inductor | 1.53–1.61 s | 101.19–111.46 | 32.125 | 0 |
+| Inductor + Pass，命中 1 次 | 1.53–1.56 s | 189.54–190.53 | 0.125 | 0.001953125 |
+| Custom Op 直调 | 0.93–0.96 ms | 188.37–189.30 | 0.125 | 0.001953125 |
+
+Profiler 在默认图上看到 `dequant_fast_kernel` 和 cuBLAS Ampere FP16 GEMM，融合后只看到 `gemm_v6_wmma<128>`。消失的 32 MiB 等于 `4096 × 4096 × sizeof(fp16)`。在这个形状上，v6 的 BM128 tile 只有 16 行有效，直调时间也接近融合图。该记录是 A2 选择融合形状时的性能负例，真实 Qwen3 MLP 留到 A3 验证。
+
+```bash
+cd ~/nibblelinear
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 python scripts/verify.py --dump-ir --out-dir artifacts/compiler_verify
+for mode in eager inductor fusion direct; do
+  CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 python bench/benchmark_compiler.py "$mode"
+done
+# 复测原 Kernel 数据时使用 v0.1-kernels 和原计时入口
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=4 python bench/benchmark.py --shape 4096 14336 \
+  --batch 1 16 --versions 4 6 --warmup 10 --reps 16 --trials 9 --out-dir artifacts/kernel_bench
+```
+
+### 阅读时动手检查
+
+1. 在最小 CPU Pass 中，Dynamo 的 `call_method(relu)` 在哪个阶段变成了 ATen 调用？第二次启动进程为何看不到 before/after？
+2. 在 `verify_fusion` 里令 `return_weight=True`，找出 dequant 的两个使用者。若要部分改写，哪个节点必须保留？
+3. 从 v4 的 `__hfma2` 追到 group scale，用 1024 的反例解释为何仅检查 dtype 和 shape 无法保证小 M 的结果。
+4. 利用四路 benchmark，分别指出消失的内存分配以及占据融合图大部分时间的 Kernel。要让默认策略挑出值得融合的形状，还要测哪些 M？

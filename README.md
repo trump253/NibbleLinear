@@ -109,6 +109,8 @@ compiled = torch.compile(linear_relu, fullgraph=True, dynamic=True)
 
 custom_op作为黑盒节点入图，Fake实现推断输出元信息；真实执行复用原CUDA路径，Inductor不会自动重写内部Kernel。已在当前版本验证Eager、Fake、opcheck与跨GEMV/GEMM批次编译；仅推理，无backward，dynamic=True不保证零重编译。`QuantLinear`默认仍走直接Extension入口。
 
+对于已有 packed 权重，`torch.mm(x, nl.dequant(qw))` 可通过可选的 Inductor post-grad Pass 自动选择融合算子。PyTorch 2.11 上已验证静态 GEMM 路径、数值回退和同权重四路计时。运行 `python scripts/verify.py --dump-ir --out-dir artifacts/compiler_verify` 可查看真实改写。[A0/A1 源码导读与计时](docs/DESIGN.md#a1-自动融合已量化的-dequant--mm)
+
 ## 目录
 
 ```text
