@@ -37,6 +37,8 @@ SLOT_FOR_K = np.array([0, 4, 1, 5, 2, 6, 3, 7], dtype=np.int64)
 #: 逆置换：``K_FOR_SLOT[s]`` 表示 slot ``s`` 中保存的逻辑偏移。
 K_FOR_SLOT = np.argsort(SLOT_FOR_K)
 
+NIBBLE_SHIFTS = tuple(4 * int(slot) for slot in SLOT_FOR_K)
+
 QMIN, QMAX = -8, 7
 ZERO_POINT = 8
 PACK_FACTOR = 8
@@ -140,3 +142,13 @@ def reference_matmul(X: torch.Tensor, qw: QuantizedWeight) -> torch.Tensor:
     """
     W = dequantize(qw).to(X.device).float()
     return (X.float() @ W).to(torch.float16)
+
+
+def unpack_weight(packed: torch.Tensor, scales: torch.Tensor, group_size: int) -> torch.Tensor:
+    """Graph-visible CUDA/PyTorch reference for the interleaved INT4 format."""
+    rows, n = packed.shape
+    # Each right shift is arithmetic. Masking with 15 extracts the unsigned nibble.
+    lanes = [torch.bitwise_right_shift(packed, shift) & 15
+             for shift in NIBBLE_SHIFTS]
+    signed = torch.stack(lanes, dim=1).reshape(-1, group_size, n).to(torch.float16) - 8
+    return (signed * scales.unsqueeze(1)).reshape(rows * 8, n)

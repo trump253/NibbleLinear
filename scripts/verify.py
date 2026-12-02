@@ -79,6 +79,17 @@ def verify_fusion(dump_ir):
         torch.testing.assert_close(project_compiled(a), project(a), atol=0, rtol=0)
         assert dynamic_pass.matches == 1
     results['dynamic M17/2/31'] = {'matches': dynamic_pass.matches, 'max_abs': 0}
+    from nibblelinear.quant import unpack_weight
+    explicit = W4A16FusionPass(dump_ir=dump_ir)
+    def unpack_mm(a, p, s):
+        return a @ unpack_weight(p, s, 128)
+    graph = torch.compile(unpack_mm, fullgraph=True, dynamic=False,
+                          options={'post_grad_custom_pre_pass': explicit})
+    torch.testing.assert_close(unpack_weight(qw.qweight, qw.scales, 128), nl.dequant(qw), atol=0, rtol=0)
+    torch.testing.assert_close(graph(x, qw.qweight, qw.scales), unpack_mm(x, qw.qweight, qw.scales),
+                               atol=.002, rtol=.002)
+    assert explicit.matches == 1
+    results['explicit unpack'] = {'matches': explicit.matches}
     return results
 
 

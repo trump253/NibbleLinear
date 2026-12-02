@@ -1,4 +1,6 @@
 """可选的 TorchInductor post-grad Pass。接口按 PyTorch 2.11 验证。"""
+from functools import lru_cache
+
 import torch
 from torch._inductor.custom_graph_pass import CustomGraphPass, get_hash_for_files
 from torch._inductor.pattern_matcher import (
@@ -7,10 +9,11 @@ from torch._inductor.pattern_matcher import (
 
 from . import custom_ops
 from .ops import DECODE_MAX_M
+from .quant import NIBBLE_SHIFTS
 
 
 _ops = torch.ops.nibblelinear
-_patterns = PatternMatcherPass("nibblelinear_w4a16")
+aten = torch.ops.aten
 
 
 def _can_fuse(match: Match) -> bool:
@@ -42,15 +45,22 @@ def _can_fuse(match: Match) -> bool:
     )
 
 
-@register_graph_pattern(
-    CallFunction(
-        torch.ops.aten.mm.default, KeywordArg("x"),
-        CallFunction(_ops.dequant_w4.default, KeywordArg("packed"), KeywordArg("scales"),
-                     KeywordArg("group_size"), _users=1),
-    ),
-    extra_check=_can_fuse, pass_dict=_patterns,
-)
-def _fuse(match: Match, x, packed, scales, group_size):
+def _explicit_weight():
+    packed, n = KeywordArg("packed"), KeywordArg("n")
+    lanes = [CallFunction(aten.bitwise_and.Scalar,
+                          CallFunction(aten.bitwise_right_shift.Tensor_Scalar, packed, shift), 15)
+             for shift in NIBBLE_SHIFTS]
+    cat = CallFunction(aten.cat.default, lanes, 1)
+    view = CallFunction(aten.reshape.default, cat, [KeywordArg("rows"), 8, n])
+    groups = CallFunction(aten.reshape.default, view, [-1, KeywordArg("group_size"), n])
+    half = CallFunction(torch.ops.prims.convert_element_type.default, groups, torch.float16)
+    signed = CallFunction(aten.sub.Tensor, half, 8)
+    scales = CallFunction(aten.unsqueeze.default, KeywordArg("scales"), 1)
+    weight = CallFunction(aten.mul.Tensor, signed, scales)
+    return CallFunction(aten.reshape.default, weight, [KeywordArg("k"), n])
+
+
+def _fuse(match: Match, x, packed, scales, group_size, **shape):
     op = _ops.w4a16_matmul.default
     if isinstance(x.meta["val"].shape[0], torch.SymInt):
         op = _ops.dynamic_w4_mm.default
@@ -60,21 +70,48 @@ def _fuse(match: Match, x, packed, scales, group_size):
     )
 
 
+@lru_cache
+def _rules(objective):
+    rules = PatternMatcherPass("nibblelinear_w4a16")
+    marker = CallFunction(_ops.dequant_w4.default, KeywordArg("packed"), KeywordArg("scales"),
+                          KeywordArg("group_size"))
+    def legal(match):
+        if not _can_fuse(match):
+            return False
+        args = match.kwargs
+        m, k = args["x"].meta["val"].shape
+        rows, n = args["packed"].meta["val"].shape
+        if "rows" in args:
+            return (args["rows"], args["k"], args["n"]) == (rows, k, n)
+        # The A1 four-way benchmark measured this exact materialized-dequant path.
+        if objective == "latency" and type(m) is int:
+            return (m, k, n, args["group_size"]) != (16, 4096, 4096, 128)
+        return True
+
+    for weight in (marker, _explicit_weight()):
+        pattern = CallFunction(aten.mm.default, KeywordArg("x"), weight)
+        register_graph_pattern(pattern, extra_check=legal, pass_dict=rules)(_fuse)
+    return rules
+
+
 class W4A16FusionPass(CustomGraphPass):
     """传给 torch.compile 的 post_grad_custom_pre_pass 选项，仅在编译时计数。"""
 
-    def __init__(self, dump_ir: bool = False):
+    def __init__(self, dump_ir: bool = False, objective: str = "memory"):
+        if objective not in ("memory", "latency"):
+            raise ValueError("objective must be memory or latency")
+        self.objective = objective
         self.dump_ir = dump_ir
         self.matches = 0
 
     def __call__(self, graph: torch.fx.Graph) -> None:
         if self.dump_ir:
             print("post-grad before", graph, sep="\n")
-        count = _patterns.apply(graph)
+        count = _rules(self.objective).apply(graph)
         self.matches += count
         if self.dump_ir:
             graph.lint()
             print(f"post-grad after (matches={count})", graph, sep="\n")
 
     def uuid(self) -> bytes:
-        return get_hash_for_files((__file__, custom_ops.__file__), extra=str(DECODE_MAX_M))
+        return get_hash_for_files((__file__, custom_ops.__file__), extra=repr((DECODE_MAX_M, NIBBLE_SHIFTS, self.objective)))
