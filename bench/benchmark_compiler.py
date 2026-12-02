@@ -43,7 +43,10 @@ def main():
     parser.add_argument('--dump-ir', action='store_true')
     parser.add_argument('--explicit', action='store_true', help='match graph-visible nibble unpack')
     parser.add_argument('--objective', choices=('memory','latency'), default='memory')
+    parser.add_argument('--backend', choices=('cuda','tileaxis'), default='cuda')
     args = parser.parse_args()
+    if args.backend == 'tileaxis' and args.mode != 'fusion':
+        parser.error('--backend tileaxis applies to fusion mode')
     if args.explicit and args.qwen_mlp:
         parser.error('--explicit applies to the standalone linear benchmark')
     m, k, n = args.shape
@@ -65,7 +68,7 @@ def main():
     torch.mm(tiny, tiny.T)
     torch.cuda.synchronize()
 
-    fusion = W4A16FusionPass(dump_ir=args.dump_ir, objective=args.objective)
+    fusion = W4A16FusionPass(dump_ir=args.dump_ir, objective=args.objective, backend=args.backend)
     start = perf_counter()
     fn = original
     if args.mode == 'direct':
@@ -105,7 +108,7 @@ def main():
         'mode': args.mode, 'workload': 'Qwen3MLP.layer0' if args.qwen_mlp else 'linear',
         'shape': list(x.shape) if args.qwen_mlp else args.shape, 'group_size': args.group_size,
         'torch': torch.__version__, 'cuda': torch.version.cuda, 'gpu': torch.cuda.get_device_name(),
-        'objective': args.objective, 'explicit': args.explicit, 'seed': 0, 'warmup': warmup, 'reps': reps, 'trials': trials,
+        'backend': args.backend, 'objective': args.objective, 'explicit': args.explicit, 'seed': 0, 'warmup': warmup, 'reps': reps, 'trials': trials,
         'first_call_ms': first_ms, 'matches': fusion.matches,
         'peak_extra_bytes': peak, 'max_abs_vs_eager': error, **timing,
     }, indent=2))

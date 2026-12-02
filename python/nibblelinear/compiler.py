@@ -60,10 +60,12 @@ def _explicit_weight():
     return CallFunction(aten.reshape.default, weight, [KeywordArg("k"), n])
 
 
-def _fuse(match: Match, x, packed, scales, group_size, **shape):
+def _fuse(match: Match, x, packed, scales, group_size, backend, **shape):
     op = _ops.w4a16_matmul.default
     if isinstance(x.meta["val"].shape[0], torch.SymInt):
         op = _ops.dynamic_w4_mm.default
+    elif backend == "tileaxis":
+        op = _ops.tileaxis_mm.default
     match.replace_by_example(
         lambda a, q, s: op(a, q, s, group_size),
         [x, packed, scales],
@@ -71,7 +73,7 @@ def _fuse(match: Match, x, packed, scales, group_size, **shape):
 
 
 @lru_cache
-def _rules(objective):
+def _rules(objective, backend):
     rules = PatternMatcherPass("nibblelinear_w4a16")
     marker = CallFunction(_ops.dequant_w4.default, KeywordArg("packed"), KeywordArg("scales"),
                           KeywordArg("group_size"))
@@ -81,6 +83,8 @@ def _rules(objective):
         args = match.kwargs
         m, k = args["x"].meta["val"].shape
         rows, n = args["packed"].meta["val"].shape
+        if backend == "tileaxis" and type(m) is not int:
+            return False
         if "rows" in args:
             return (args["rows"], args["k"], args["n"]) == (rows, k, n)
         # The A1 four-way benchmark measured this exact materialized-dequant path.
@@ -88,18 +92,26 @@ def _rules(objective):
             return (m, k, n, args["group_size"]) != (16, 4096, 4096, 128)
         return True
 
+    def rewrite(match, **bindings):
+        _fuse(match, backend=backend, **bindings)
+
     for weight in (marker, _explicit_weight()):
         pattern = CallFunction(aten.mm.default, KeywordArg("x"), weight)
-        register_graph_pattern(pattern, extra_check=legal, pass_dict=rules)(_fuse)
+        register_graph_pattern(pattern, extra_check=legal, pass_dict=rules)(rewrite)
     return rules
 
 
 class W4A16FusionPass(CustomGraphPass):
     """传给 torch.compile 的 post_grad_custom_pre_pass 选项，仅在编译时计数。"""
 
-    def __init__(self, dump_ir: bool = False, objective: str = "memory"):
+    def __init__(self, dump_ir: bool = False, objective: str = "memory", backend: str = "cuda"):
         if objective not in ("memory", "latency"):
             raise ValueError("objective must be memory or latency")
+        if backend not in ("cuda", "tileaxis"):
+            raise ValueError("backend must be cuda or tileaxis")
+        if backend == "tileaxis":
+            from . import tileaxis_ops  # register the optional CUDA custom op
+        self.backend = backend
         self.objective = objective
         self.dump_ir = dump_ir
         self.matches = 0
@@ -107,11 +119,11 @@ class W4A16FusionPass(CustomGraphPass):
     def __call__(self, graph: torch.fx.Graph) -> None:
         if self.dump_ir:
             print("post-grad before", graph, sep="\n")
-        count = _rules(self.objective).apply(graph)
+        count = _rules(self.objective, self.backend).apply(graph)
         self.matches += count
         if self.dump_ir:
             graph.lint()
             print(f"post-grad after (matches={count})", graph, sep="\n")
 
     def uuid(self) -> bytes:
-        return get_hash_for_files((__file__, custom_ops.__file__), extra=repr((DECODE_MAX_M, NIBBLE_SHIFTS, self.objective)))
+        return get_hash_for_files((__file__, custom_ops.__file__), extra=repr((DECODE_MAX_M, NIBBLE_SHIFTS, self.objective, self.backend)))
