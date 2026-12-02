@@ -67,6 +67,18 @@ def verify_fusion(dump_ir):
     # 此输入的 mm 结果为 896，v4 在乘 group scale 前就会溢出。
     small = nl.quantize(torch.full((128, 4), 7 / 1024), 128).to('cuda')
     check('M1 finite reference', x.new_full((1, 128), 1024.), small, 0)
+    # Only M varies. Both sides of the v4 overflow boundary use the same graph.
+    dynamic_pass = W4A16FusionPass(dump_ir=dump_ir)
+    def project(a):
+        return torch.mm(a, nl.dequant(small))
+    project_compiled = torch.compile(project, dynamic=False, fullgraph=True,
+                                     options={'post_grad_custom_pre_pass': dynamic_pass})
+    for m in (17, 2, 31):
+        a = x.new_full((m, 128), 1024.)
+        torch._dynamo.mark_dynamic(a, 0)
+        torch.testing.assert_close(project_compiled(a), project(a), atol=0, rtol=0)
+        assert dynamic_pass.matches == 1
+    results['dynamic M17/2/31'] = {'matches': dynamic_pass.matches, 'max_abs': 0}
     return results
 
 

@@ -21,7 +21,7 @@ def _can_fuse(match: Match) -> bool:
     for t in (x, packed, scales):
         if not isinstance(t, torch.Tensor) or t.ndim != 2 or t.layout != torch.strided:
             return False
-        if any(type(d) is not int for d in t.shape) or not t.is_contiguous():
+        if not t.is_contiguous():
             return False
     if x.device.type != "cuda" or x.device != packed.device or x.device != scales.device:
         return False
@@ -29,13 +29,16 @@ def _can_fuse(match: Match) -> bool:
         return False
     m, k = x.shape
     rows, n = packed.shape
-    # v4 先用 half2 累加未缩放的 INT4，有限输入也可能溢出。A1 只选择 v6。
+    if any(type(d) is not int for d in (k, rows, n, *scales.shape)):
+        return False
+    # For symbolic M the CUDA dispatcher checks these bounds on each call.
+    if type(m) is int and not custom_ops.gemm_rows_supported(m, k, n):
+        return False
     return (
-        DECODE_MAX_M < m <= 128 * 65535  # v6 的 grid.y 上限
-        and 0 < rows <= 65535 and k == rows * 8
+        0 < rows <= 65535 and k == rows * 8
         and n > 0 and n % 4 == 0
         and k % group_size == 0 and scales.shape == (k // group_size, n)
-        and max(m * k, k * n, m * n) < 2**31
+        and k * n < 2**31
     )
 
 
@@ -48,8 +51,11 @@ def _can_fuse(match: Match) -> bool:
     extra_check=_can_fuse, pass_dict=_patterns,
 )
 def _fuse(match: Match, x, packed, scales, group_size):
+    op = _ops.w4a16_matmul.default
+    if isinstance(x.meta["val"].shape[0], torch.SymInt):
+        op = _ops.dynamic_w4_mm.default
     match.replace_by_example(
-        lambda a, q, s: _ops.w4a16_matmul.default(a, q, s, group_size),
+        lambda a, q, s: op(a, q, s, group_size),
         [x, packed, scales],
     )
 

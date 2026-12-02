@@ -88,3 +88,23 @@ def w4a16_matmul(x: torch.Tensor, qweight: torch.Tensor, scales: torch.Tensor,
 def _fake_w4a16_matmul(x, qweight, scales, group_size):
     _check_inputs(x, qweight, scales, group_size)
     return x.new_empty((x.shape[0], qweight.shape[1]))
+
+
+def gemm_rows_supported(m, k, n):
+    return DECODE_MAX_M < m <= 128 * 65535 and max(m * k, m * n) < 2**31
+
+
+@torch.library.custom_op("nibblelinear::dynamic_w4_mm", mutates_args=(), device_types="cuda")
+def dynamic_w4_mm(x: torch.Tensor, packed: torch.Tensor, scales: torch.Tensor,
+                  group_size: int) -> torch.Tensor:
+    """One compiled graph can cross the GEMV/GEMM boundary at runtime."""
+    compatible = x.is_contiguous() and group_size in (64, 128) and packed.size(1) % 4 == 0
+    if compatible and gemm_rows_supported(x.size(0), x.size(1), packed.size(1)):
+        return w4a16_matmul(x, packed, scales, group_size)
+    return torch.mm(x, dequant_w4(packed, scales, group_size))
+
+
+@dynamic_w4_mm.register_fake
+def _fake_dynamic_w4_mm(x, packed, scales, group_size):
+    weight = _fake_dequant_w4(packed, scales, group_size)
+    return torch.mm(x, weight)
