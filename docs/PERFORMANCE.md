@@ -78,3 +78,9 @@ BM128导致M16/32的有效行利用率仅12.5%/25%，补零仍执行dense MMA；
 - 权重轮转总量超过L2，X/scales复用，不保证完全冷缓存。Event覆盖多次完整公开调用，包括归约；量化、编译、上传不计时。
 - 每轮先平均，再对trials取中位数。JSON保留samples、时钟、误差、配置及构建信息。历史数据标注原日期，不伪装成本次重编译结果。
 - Eager microbenchmark不是完整模型加速；优化阶梯不保证每一级单调变快。
+
+## 图编译后的同权重对照
+
+A1 的 M16/K4096/N4096 中，自动融合消掉 32 MiB 展开权重，稳态约 190 µs，默认 Inductor 约 101–111 µs。直调结果约 188–189 µs，profiler 显示融合路径执行 gemm_v6_wmma。P1 将这个具体形状记入 latency 模式的回退条件。[A1 四路及 profile](DESIGN.md) · [显式图与选择规则](P1.md)
+
+A3 换成真实 Qwen3-0.6B 第 0 层 MLP，M16 三次投影全部命中，峰值下降 6 MiB，融合在两轮中均快于默认 Inductor，该形状的 Eager 更快。P2 在同一 FX 子图调用 TileAxis，正确性通过，常规提交下生成实现慢于手写 CUDA；外层 CUDA Graph 重放时生成版本约为手写速度的 1.69–1.70 倍。各阶段均报告首次同步墙钟、稳态 CUDA Event、匹配数、误差和峰值；比较单 kernel 时使用本文前面的独立算子实验。[A3 逐层与计时口径](A3.md) · [P2 后端对照](P2.md) · [原始九组样本](../results/compiler-samples.jsonl)

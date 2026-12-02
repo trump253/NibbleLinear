@@ -123,3 +123,15 @@ artifacts/            本机编译产物与缓存
 ```
 
 [设计说明](docs/DESIGN.md) · [性能与适用范围](docs/PERFORMANCE.md) · [MIT License](LICENSE)
+
+## 图编译阶段导读
+
+|阶段|从哪里开始跟读|本机验收|
+|---|---|---|
+|A0/A1|从最小 FX Pass 到首条 dequant + mm 改写。[源码与基线](docs/DESIGN.md#a1-自动融合已量化的-dequant--mm)|32 项 kernel 检查，四路计时，发现小 M 溢出反例|
+|A2|从 17 行切换到 2 行时跨越分派边界。[符号 M 与回退](docs/A2.md)|同一权重、一次图改写，三个批次均精确得到 896|
+|A3|跟踪 Qwen3 gate/up/down 权重及最后一个 mm 的输入。[真实 MLP](docs/A3.md)|三次改写，16 tokens 的峰值少 6 MiB|
+|P1|从八个移位一路读到 scale 广播，检查显式图的合法性。[匹配与选择](docs/P1.md)|单投影命中，延迟与显存取舍均有对照|
+|P2|在同一张 FX 图替换第二种算子后端。[与 TileAxis 联动](docs/P2.md)|两种后端均通过 Qwen 单层校验|
+
+算子基线版本为 `v0.1-kernels`，A3 验收版本为 `v0.2-compiler`。同权重四路对照和可选后端的原始计时保存在[实验采样](results/compiler-samples.jsonl)。独立的 DSL、MLIR Pass 与 SM86 代码生成见 [TileAxis](https://github.com/trump253/TileAxis)。
